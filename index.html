@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taylor's Move-In Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --ink:#1B1B18;
+  --forest:#1F3D2B;
+  --forest-light:#2E5A3F;
+  --slug:#E8B923;
+  --slug-soft:#FBEBB5;
+  --teal:#4C7A83;
+  --driftwood:#8B8378;
+  --paper:#F3F1EA;
+  --paper-2:#EAE6D9;
+  --line: rgba(27,27,24,0.12);
+  --white:#FFFDF8;
+  --rust:#A8503A;
+  --rust-soft:#F1DCD3;
+  --rust-line:#DDB3A4;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:60px;
+}
+header{
+  padding:28px 20px 22px;
+  background:var(--forest);
+  color:var(--white);
+  position:relative;
+  overflow:hidden;
+}
+header::after{
+  content:"";
+  position:absolute;
+  right:-40px; top:-40px;
+  width:160px; height:160px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(232,185,35,0.25), transparent 70%);
+}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--slug);
+  margin-bottom:6px;
+}
+h1{
+  font-family:'Fraunces',Georgia,serif;
+  font-weight:600;
+  font-size:26px;
+  line-height:1.15;
+  margin:0 0 4px;
+  text-wrap:balance;
+}
+.sub{
+  font-size:13.5px;
+  color:rgba(255,253,248,0.75);
+  margin:0;
+}
+.trail-wrap{
+  margin:18px 2px 2px;
+  position:relative;
+}
+.trail-track{
+  height:10px;
+  background:rgba(255,253,248,0.18);
+  border-radius:6px;
+  overflow:hidden;
+  position:relative;
+}
+.trail-fill{
+  height:100%;
+  background:linear-gradient(90deg, var(--slug), #F5D571);
+  border-radius:6px;
+  transition:width 0.5s cubic-bezier(.4,0,.2,1);
+  position:relative;
+}
+.trail-label{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  color:rgba(255,253,248,0.7);
+  margin-top:7px;
+  gap:10px;
+}
+.sync-status{white-space:nowrap;}
+.sync-banner{
+  margin:14px 2px 0;
+  padding:9px 13px;
+  border-radius:10px;
+  background:rgba(255,253,248,0.12);
+  border:1px solid rgba(255,253,248,0.22);
+  color:var(--white);
+  font-size:12px;
+  line-height:1.4;
+}
+main{
+  max-width:640px;
+  margin:0 auto;
+  padding:18px 14px 0;
+}
+.filter-row{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:14px 2px 4px;
+  margin-bottom:6px;
+}
+.filter-chip{
+  flex:none;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11.5px;
+  padding:7px 12px;
+  border-radius:20px;
+  border:1px solid var(--line);
+  background:var(--white);
+  color:var(--ink);
+  cursor:pointer;
+  white-space:nowrap;
+  transition:all .15s;
+}
+.filter-chip:hover{border-color:var(--forest);}
+.filter-chip.active{
+  background:var(--forest);
+  color:var(--white);
+  border-color:var(--forest);
+}
+.section{margin-bottom:22px;}
+.section-head{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  margin:0 4px 10px;
+  padding-top:6px;
+}
+.section-head h2{
+  font-family:'Fraunces',Georgia,serif;
+  font-size:16.5px;
+  font-weight:600;
+  margin:0;
+  color:var(--forest);
+}
+.section-count{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  color:var(--driftwood);
+}
+.divider{
+  margin:26px 4px 14px;
+  padding-top:10px;
+  border-top:1px dashed var(--line);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--forest-light);
+}
+.item{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:11px 12px;
+  margin-bottom:7px;
+}
+.item.done{
+  background:var(--paper-2);
+  opacity:0.72;
+}
+.checkbox{
+  flex:none;
+  width:22px; height:22px;
+  border-radius:6px;
+  border:2px solid var(--driftwood);
+  margin-top:1px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--white);
+  transition:all .15s;
+}
+.checkbox.checked{
+  background:var(--forest);
+  border-color:var(--forest);
+}
+.checkbox svg{
+  width:13px; height:13px;
+  stroke:var(--slug);
+  stroke-width:3;
+  fill:none;
+  opacity:0;
+  transition:opacity .1s;
+}
+.checkbox.checked svg{ opacity:1; }
+.item-body{ flex:1; min-width:0; }
+.item-text{
+  font-size:14px;
+  line-height:1.4;
+  color:var(--ink);
+}
+.item.done .item-text{
+  text-decoration:line-through;
+  color:var(--driftwood);
+}
+.owner-row{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap;}
+.owner-btn{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  padding:4px 9px 4px 7px;
+  border-radius:20px;
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--driftwood);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  transition:all .12s;
+}
+.owner-dot{width:7px;height:7px;border-radius:50%;background:var(--driftwood);}
+.owner-btn.sel-aya{ background:#F0E4EC; color:#8B3D63; border-color:#D9B8CB;}
+.owner-btn.sel-aya .owner-dot{ background:#B04C82; }
+.owner-btn.sel-taylor{ background:#E4EEF0; color:#2C6B79; border-color:#B7D3D8;}
+.owner-btn.sel-taylor .owner-dot{ background:#4C7A83; }
+.owner-btn.sel-dave{ background:#F3EBD9; color:#8A6414; border-color:#E0CB9A;}
+.owner-btn.sel-dave .owner-dot{ background:#C9971F; }
+.empty{text-align:center;padding:30px 20px;color:var(--driftwood);font-size:13px;}
+footer{
+  text-align:center;
+  padding:20px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  color:var(--driftwood);
+}
+.note-box{
+  width:100%;
+  margin-top:8px;
+  resize:none;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  font-size:12.5px;
+  line-height:1.4;
+  padding:7px 9px;
+  height:44px;
+}
+.note-box::placeholder{ color:var(--driftwood); }
+.note-box:disabled{
+  background:var(--paper-2);
+  color:var(--driftwood);
+  border-color:var(--line);
+  cursor:default;
+}
+.info-card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:16px 16px 14px;
+  margin-bottom:22px;
+}
+.info-card .section-head{margin-top:0;padding-top:0;}
+.info-cols{display:grid;grid-template-columns:1fr 1fr;gap:2px 22px;}
+@media (max-width:520px){.info-cols{grid-template-columns:1fr;}}
+.info-row{
+  font-size:12.5px;
+  line-height:1.5;
+  padding:6px 0;
+  border-bottom:1px dashed var(--line);
+}
+.info-row:last-child{border-bottom:none;}
+.info-row strong{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  color:var(--forest);
+  display:block;
+  margin-bottom:1px;
+}
+.danger-card{
+  background:var(--rust-soft);
+  border:1px solid var(--rust-line);
+  border-radius:14px;
+  padding:16px 16px 6px;
+  margin:8px 0 22px;
+}
+.danger-card h2{
+  font-family:'Fraunces',Georgia,serif;
+  font-size:15.5px;
+  font-weight:600;
+  margin:0 0 10px;
+  color:var(--rust);
+}
+.danger-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;}
+@media (max-width:520px){.danger-grid{grid-template-columns:1fr;}}
+.danger-grid div{
+  font-size:12.5px;
+  color:#5E3527;
+  padding:6px 0;
+  border-bottom:1px dashed var(--rust-line);
+}
+#gate{
+  position:fixed;
+  inset:0;
+  background:var(--forest);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:100;
+  padding:24px;
+}
+#gate.hidden{ display:none; }
+.gate-card{width:100%;max-width:320px;text-align:center;color:var(--white);}
+.gate-eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--slug);
+  margin-bottom:10px;
+}
+.gate-card h2{
+  font-family:'Fraunces',Georgia,serif;
+  font-weight:600;
+  font-size:21px;
+  margin:0 0 8px;
+}
+.gate-card p{font-size:13px;color:rgba(255,253,248,0.75);margin:0 0 20px;}
+.gate-input{
+  width:100%;
+  padding:12px 14px;
+  border-radius:10px;
+  border:1px solid rgba(255,253,248,0.3);
+  background:rgba(255,253,248,0.08);
+  color:var(--white);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:15px;
+  letter-spacing:0.05em;
+  text-align:center;
+  margin-bottom:12px;
+}
+.gate-input::placeholder{ color:rgba(255,253,248,0.4); }
+.gate-btn{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:none;
+  background:var(--slug);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:14px;
+  cursor:pointer;
+}
+.gate-error{font-size:12px;color:#F5A3A3;margin-top:10px;min-height:14px;}
+#appRoot.hidden{ display:none; }
+@media print{ #gate{display:none;} #appRoot{display:block !important;} .filter-row,.sync-banner{display:none;} }
+</style>
+</head>
+<body>
+<div id="gate">
+<div class="gate-card">
+<div class="gate-eyebrow">Family access only</div>
+<h2>Enter the passcode</h2>
+<p>Ask Aya or Dave if you don't have it.</p>
+<input type="password" id="gateInput" class="gate-input" placeholder="Passcode" autocomplete="off">
+<button class="gate-btn" id="gateBtn">Unlock</button>
+<div class="gate-error" id="gateError"></div>
+</div>
+</div>
+<div id="appRoot" class="hidden">
+<header>
+<div class="eyebrow">John R. Lewis College · UC Santa Cruz</div>
+<h1>Taylor's Move-In Tracker</h1>
+<p class="sub">Tap a task to check it off. Tap a name to assign it.</p>
+<div class="trail-wrap">
+<div class="trail-track"><div class="trail-fill" id="trailFill" style="width:0%"></div></div>
+<div class="trail-label">
+<span id="progressText">0 of 0 done</span>
+<span class="sync-status" id="syncStatus">Connecting…</span>
+<span id="progressPct">0%</span>
+</div>
+<div id="syncBannerHost"></div>
+</div>
+</header>
+<main>
+<div class="filter-row" id="filterRow"></div>
+<div id="sections"></div>
+</main>
+<footer>Saved automatically · shared with your family</footer>
+</div>
+<script>
+(function (root) {
+  "use strict";
+
+  var GOOGLE_FONTS_HREF =
+    "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap";
+
+  var STYLE_CSS = [
+    ":root{",
+    "  --ink:#1B1B18;",
+    "  --forest:#1F3D2B;",
+    "  --forest-light:#2E5A3F;",
+    "  --slug:#E8B923;",
+    "  --slug-soft:#FBEBB5;",
+    "  --teal:#4C7A83;",
+    "  --driftwood:#8B8378;",
+    "  --paper:#F3F1EA;",
+    "  --paper-2:#EAE6D9;",
+    "  --line: rgba(27,27,24,0.12);",
+    "  --white:#FFFDF8;",
+    "  --rust:#A8503A;",
+    "  --rust-soft:#F1DCD3;",
+    "  --rust-line:#DDB3A4;",
+    "}",
+    "*{box-sizing:border-box;}",
+    "body{",
+    "  margin:0;",
+    "  background:var(--paper);",
+    "  color:var(--ink);",
+    "  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;",
+    "  -webkit-font-smoothing:antialiased;",
+    "  padding-bottom:60px;",
+    "}",
+    "header{",
+    "  padding:28px 20px 22px;",
+    "  background:var(--forest);",
+    "  color:var(--white);",
+    "  position:relative;",
+    "  overflow:hidden;",
+    "}",
+    "header::after{",
+    '  content:"";',
+    "  position:absolute;",
+    "  right:-40px; top:-40px;",
+    "  width:160px; height:160px;",
+    "  border-radius:50%;",
+    "  background:radial-gradient(circle, rgba(232,185,35,0.25), transparent 70%);",
+    "}",
+    ".eyebrow{",
+    "  font-family:'IBM Plex Mono',monospace;",
+    "  font-size:11px;",
+    "  letter-spacing:0.14em;",
+    "  text-transform:uppercase;",
+    "  color:var(--slug);",
+    "  margin-bottom:6px;",
+    "}",
+    "h1{",
+    "  font-family:'Fraunces',Georgia,serif;",
+    "  font-weight:600;",
+    "  font-size:26px;",
+    "  line-height:1.15;",
+    "  margin:0 0 4px;",
+    "  text-wrap:balance;",
+    "}",
+    ".sub{",
+    "  font-size:13.5px;",
+    "  color:rgba(255,253,248,0.75);",
+    "  margin:0;",
+    "}",
+    ".trail-wrap{",
+    "  margin:18px 2px 2px;",
+    "  position:relative;",
+    "}",
+    ".trail-track{",
+    "  height:10px;",
+    "  background:rgba(255,253,248,0.18);",
+    "  border-radius:6px;",
+    "  overflow:hidden;",
+    "  position:relative;",
+    "}",
+    ".trail-fill{",
+    "  height:100%;",
+    "  background:linear-gradient(90deg, var(--slug), #F5D571);",
+    "  border-radius:6px;",
+    "  transition:width 0.5s cubic-bezier(.4,0,.2,1);",
+    "  position:relative;",
+    "}",
+    ".trail-label{",
+    "  display:flex;",
+    "  justify-content:space-between;",
+    "  align-items:center;",
+    "  font-family:'IBM Plex Mono',monospace;",
+    "  font-size:11px;",
+    "  color:rgba(255,253,248,0.7);",
+    "  margin-top:7px;",
+    "  gap:10px;",
+    "}",
+    ".sync-status{white-space:nowrap;}",
+    ".sync-banner{",
+    "  margin:14px 2px 0;",
+    "  padding:9px 13px;",
+    "  border-radius:10px;",
+    "  background:rgba(255,253,248,0.12);",
+    "  border:1px solid rgba(255,253,248,0.22);",
+    "  color:var(--white);",
+    "  font-size:12px;",
+    "  line-height:1.4;",
+    "}",
+    "main{",
+    "  max-width:640px;",
+    "  margin:0 auto;",
+    "  padding:18px 14px 0;",
+    "}",
+    ".filter-row{",
+    "  display:flex;",
+    "  gap:8px;",
+    "  overflow-x:auto;",
+    "  padding:14px 2px 4px;",
+    "  margin-bottom:6px;",
+    "}",
+    ".filter-chip{",
+    "  flex:none;",
+    "  font-family:'IBM Plex Mono',monospace;",
+    "  font-size:11.5px;",
+    "  padding:7px 12px;",
+    "  border-radius:20px;",
+    "  border:1px solid var(--line);",
+    "  background:var(--white);",
+    "  color:var(--ink);",
+    "  cursor:pointer;",
+    "  white-space:nowrap;",
+    "  transition:all .15s;",
+    "}",
+    ".filter-chip:hover{border-color:var(--forest);}",
+    ".filter-chip.active{",
+    "  background:var(--forest);",
+    "  color:var(--white);",
+    "  border-color:var(--forest);",
+    "}",
+    ".section{margin-bottom:22px;}",
+    ".section-head{",
+    "  display:flex;",
+    "  align-items:baseline;",
+    "  gap:8px;",
+    "  margin:0 4px 10px;",
+    "  padding-top:6px;",
+    "}",
+    ".section-head h2{",
+    "  font-family:'Fraunces',Georgia,serif;",
+    "  font-size:16.5px;",
+    "  font-weight:600;",
+    "  margin:0;",
+    "  color:var(--forest);",
+    "}",
+    ".section-count{",
+    "  font-family:'IBM Plex Mono',monospace;",
+    "  font-size:10.5px;",
+    "  color:var(--driftwood);",
+    "}",
+    ".divider{",
+    "  margin:26px 4px 14px;",
+    "  padding-top:10px;",
+    "  border-top:1px dashed var(--line);",
+    "  font-family:'IBM Plex Mono',monospace;",
+    "  font-size:11px;",
+    "  letter-spacing:0.1em;",
+    "  text-transform:uppercase;",
+    "  color:var(--forest-light);",
+    "}",
+    ".item{",
+    "  display:flex;",
+    "  align-items:flex-start;",
+    "  gap:10px;",
+    "  background:var(--white);",
+    "  border:1px solid var(--line);",
+    "  border-radius:12px;",
+    "  padding:11px 12px;",
+    "  margin-bottom:7px;",
+    "}",
+    ".item.done{",
+    "  background:var(--paper-2);",
+    "  opacity:0.72;",
+    "}",
+    ".checkbox{",
+    "  flex:none;",
+    "  width:22px; height:22px;",
+    "  border-radius:6px;",
+    "  border:2px solid var(--driftwood);",
+    "  margin-top:1px;",
+    "  cursor:pointer;",
+    "  display:flex;",
+    "  align-items:center;",
+    "  justify-content:center;",
+    "  background:var(--white);",
+    "  transition:all .15s;",
+    "}",
+    ".checkbox.checked{",
+    "  background:var(--forest);",
+    "  border-color:var(--forest);",
+    "}",
+    ".checkbox svg{",
+    "  width:13px; height:13px;",
+    "  stroke:var(--slug);",
+    "  stroke-width:3;",
+    "  fill:none;",
+    "  opacity:0;",
+    "  transition:opacity .1s;",
+    "}",
+    ".checkbox.checked svg{ opacity:1; }",
+    ".item-body{ flex:1; min-width:0; }",
+    ".item-text{",
+    "  font-size:14px;",
+    "  line-height:1.4;",
+    "  color:var(--ink);",
+    "}",
+    ".item.done .item-text{",
+    "  text-decoration:line-through;",
+    "  color:var(--driftwood);",
+    "}",
+    ".owner-row{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap;}",
+    ".owner-btn{",
+    "  font-family:'IBM Plex Mono',monospace;",
+    "  font-size:10.5px;",
+    "  padding:4px 9px 4px 7px;",
+    "  border-radius:20px;",
+    "  border:1px solid var(--line);",
+    "  background:var(--paper);",
+    "  color:var(--driftwood);",
+    "  cursor:pointer;",
+    "  display:flex;",
+    "  align-items:center;",
+    "  gap:5px;",
+    "  transition:all .12s;",
+    "}",
+    ".owner-dot{width:7px;height:7px;border-radius:50%;background:var(--driftwood);}",
+    ".owner-btn.sel-aya{ background:#F0E4EC; color:#8B3D63; border-color:#D9B8CB;}",
+    ".owner-btn.sel-aya .owner-dot{ background:#B04C82; }",
+    ".owner-btn.sel-taylor{ background:#E4EEF0; color:#2C6B79; border-color:#B7D3D8;}",
+    ".owner-btn.sel-taylor .owner-dot{ background:#4C7A83; }",
+    ".owner-btn.sel-dave{ background:#F3EBD9; color:#8A6414; border-color:#E0CB9A;}",
+    ".owner-btn.sel-dave .owner-dot{ background:#C9971F; }",
+    ".empty{text-align:center;padding:30px 20px;color:var(--driftwood);font-size:13px;}",
+    "footer{",
+    "  text-align:center;",
+    "  padding:20px;",
+    "  font-family:'IBM Plex Mono',monospace;",
+    "  font-size:10.5px;",
+    "  color:var(--driftwood);",
+    "}",
+    ".note-box{",
+    "  width:100%;",
+    "  margin-top:8px;",
+    "  resize:none;",
+    "  border:1px solid var(--line);",
+    "  border-radius:8px;",
+    "  background:var(--paper);",
+    "  color:var(--ink);",
+    "  font-family:'Inter',sans-serif;",
+    "  font-size:12.5px;",
+    "  line-height:1.4;",
+    "  padding:7px 9px;",
+    "  height:44px;",
+    "}",
+    ".note-box::placeholder{ color:var(--driftwood); }",
+    ".note-box:disabled{",
+    "  background:var(--paper-2);",
+    "  color:var(--driftwood);",
+    "  border-color:var(--line);",
+    "  cursor:default;",
+    "}",
+    ".info-card{",
+    "  background:var(--white);",
+    "  border:1px solid var(--line);",
+    "  border-radius:14px;",
+    "  padding:16px 16px 14px;",
+    "  margin-bottom:22px;",
+    "}",
+    ".info-card .section-head{margin-top:0;padding-top:0;}",
+    ".info-cols{display:grid;grid-template-columns:1fr 1fr;gap:2px 22px;}",
+    "@media (max-width:520px){.info-cols{grid-template-columns:1fr;}}",
+    ".info-row{",
+    "  font-size:12.5px;",
+    "  line-height:1.5;",
+    "  padding:6px 0;",
+    "  border-bottom:1px dashed var(--line);",
+    "}",
+    ".info-row:last-child{border-bottom:none;}",
+    ".info-row strong{",
+    "  font-family:'IBM Plex Mono',monospace;",
+    "  font-size:11px;",
+    "  color:var(--forest);",
+    "  display:block;",
+    "  margin-bottom:1px;",
+    "}",
+    ".danger-card{",
+    "  background:var(--rust-soft);",
+    "  border:1px solid var(--rust-line);",
+    "  border-radius:14px;",
+    "  padding:16px 16px 6px;",
+    "  margin:8px 0 22px;",
+    "}",
+    ".danger-card h2{",
+    "  font-family:'Fraunces',Georgia,serif;",
+    "  font-size:15.5px;",
+    "  font-weight:600;",
+    "  margin:0 0 10px;",
+    "  color:var(--rust);",
+    "}",
+    ".danger-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;}",
+    "@media (max-width:520px){.danger-grid{grid-template-columns:1fr;}}",
+    ".danger-grid div{",
+    "  font-size:12.5px;",
+    "  color:#5E3527;",
+    "  padding:6px 0;",
+    "  border-bottom:1px dashed var(--rust-line);",
+    "}",
+    "#gate{",
+    "  position:fixed;",
+    "  inset:0;",
+    "  background:var(--forest);",
+    "  display:flex;",
+    "  align-items:center;",
+    "  justify-content:center;",
+    "  z-index:100;",
+    "  padding:24px;",
+    "}",
+    "#gate.hidden{ display:none; }",
+    ".gate-card{width:100%;max-width:320px;text-align:center;color:var(--white);}",
+    ".gate-eyebrow{",
+    "  font-family:'IBM Plex Mono',monospace;",
+    "  font-size:11px;",
+    "  letter-spacing:0.14em;",
+    "  text-transform:uppercase;",
+    "  color:var(--slug);",
+    "  margin-bottom:10px;",
+    "}",
+    ".gate-card h2{",
+    "  font-family:'Fraunces',Georgia,serif;",
+    "  font-weight:600;",
+    "  font-size:21px;",
+    "  margin:0 0 8px;",
+    "}",
+    ".gate-card p{font-size:13px;color:rgba(255,253,248,0.75);margin:0 0 20px;}",
+    ".gate-input{",
+    "  width:100%;",
+    "  padding:12px 14px;",
+    "  border-radius:10px;",
+    "  border:1px solid rgba(255,253,248,0.3);",
+    "  background:rgba(255,253,248,0.08);",
+    "  color:var(--white);",
+    "  font-family:'IBM Plex Mono',monospace;",
+    "  font-size:15px;",
+    "  letter-spacing:0.05em;",
+    "  text-align:center;",
+    "  margin-bottom:12px;",
+    "}",
+    ".gate-input::placeholder{ color:rgba(255,253,248,0.4); }",
+    ".gate-btn{",
+    "  width:100%;",
+    "  padding:12px;",
+    "  border-radius:10px;",
+    "  border:none;",
+    "  background:var(--slug);",
+    "  color:var(--ink);",
+    "  font-family:'Inter',sans-serif;",
+    "  font-weight:600;",
+    "  font-size:14px;",
+    "  cursor:pointer;",
+    "}",
+    ".gate-error{font-size:12px;color:#F5A3A3;margin-top:10px;min-height:14px;}",
+    "#appRoot.hidden{ display:none; }",
+    "@media print{ #gate{display:none;} #appRoot{display:block !important;} .filter-row,.sync-banner{display:none;} }"
+  ].join("\n");
+
+  // ---------------------------------------------------------------------
+  // Content. Merged from the original packing checklist (bedding, room
+  // setup, laundry, electronics, school supplies, food, clothing, personal
+  // care, emergency kit, optional items, roommate coordination, key dates,
+  // prohibited items) and the redesigned tracker (housing/health/academics/
+  // legal/money/tech tasks, owner assignment, per-item notes). Nothing from
+  // either source was dropped — the tracker's admin sections replace their
+  // near-duplicate counterparts from the checklist (same tasks, tightened
+  // wording); everything else from both is included.
+  // ---------------------------------------------------------------------
+  var OWNERS = [
+    { id: "aya", label: "Aya", cls: "sel-aya" },
+    { id: "taylor", label: "Taylor", cls: "sel-taylor" },
+    { id: "dave", label: "Dave", cls: "sel-dave" }
+  ];
+
+  var DOC = {
+    title: "Taylor's Move-In Tracker",
+    eyebrow: "John R. Lewis College · UC Santa Cruz",
+    h1: "Taylor's Move-In Tracker",
+    sub: "Tap a task to check it off. Tap a name to assign it.",
+    gate: {
+      eyebrow: "Family access only",
+      heading: "Enter the passcode",
+      note: "Ask Aya or Dave if you don't have it.",
+      passcode: "SLUG2026"
+    },
+    footer: "Saved automatically · shared with your family",
+    entries: [
+      {
+        type: "info",
+        id: "keydates",
+        title: "📅 Key Dates",
+        subtitle: "Fall 2026 quarter",
+        columns: [
+          [
+            { strong: "Aug 20, 2026", text: "Move-in appointment sign-up opens in the Housing Portal" },
+            { strong: "Sept 17–19, 2026", text: "New freshman move-in (appointment-based; 15 min to unload, then park elsewhere to unpack)" }
+          ],
+          [
+            { strong: "Sept 19, 2026", text: "Quarter officially begins" },
+            { strong: "Sept 24, 2026", text: "Instruction begins (first day of classes)" }
+          ]
+        ]
+      },
+      {
+        type: "tasks", id: "housing", title: "Housing & Logistics",
+        items: [
+          "Sign up for move-in appointment (opens Aug 20)",
+          "Confirm hall assignment (Ohlone / Amnesty / Angela Davis House) and room number",
+          "Connect with both roommates beforehand — divide who brings shared items",
+          "If shipping boxes, plan arrival at/after move-in (JRL can't accept early deliveries)",
+          "Review UCSC prohibited items list as a family",
+          "Book family lodging near Santa Cruz early if needed for move-in weekend"
+        ]
+      },
+      {
+        type: "tasks", id: "health", title: "Health & Safety",
+        items: [
+          "Submit immunization/health history form (TB, MMR, meningitis)",
+          "Fill 1–2 month prescription supply or set up pharmacy transfer near campus",
+          "Enroll in or waive UC SHIP health insurance",
+          "Share student health center / urgent care info with Taylor"
+        ]
+      },
+      {
+        type: "tasks", id: "academics", title: "Academics & Orientation",
+        items: [
+          "Confirm fall class schedule",
+          "Complete orientation modules / Slug Start activities",
+          "Submit Student Photo ID online",
+          "Select meal plan (required, JRL/College Nine dining hall)"
+        ]
+      },
+      {
+        type: "tasks", id: "legal", title: "Legal & Records (Turning 18)",
+        items: [
+          "Complete California Advance Health Care Directive (AHCD)",
+          "Get a HIPAA release/authorization form signed",
+          "Give signed AHCD + HIPAA copies to UCSC Student Health, home doctor, parents",
+          "Sign a FERPA release for academic records",
+          "Consider a durable power of attorney for finances"
+        ]
+      },
+      {
+        type: "tasks", id: "money", title: "Money, ID & Insurance",
+        items: [
+          "Checking account — set up",
+          "Confirm 529 (Ameriprise) disbursement method",
+          "Confirm 529 account owner/beneficiary setup is correct",
+          "Keep receipts for 529-reimbursed qualified expenses",
+          "Set up Zelle between parent and Taylor accounts",
+          "Get debit card + backup/authorized-user card",
+          "Consider a student credit card to build credit",
+          "Confirm tuition/housing bill paid or aid disbursed",
+          "Set a rough monthly budget + check-in rhythm",
+          "Confirm dependent status for tax filing",
+          "Consider renter's/personal property insurance",
+          "Check UCSC Transportation & Parking Services if bringing a car"
+        ]
+      },
+      {
+        type: "tasks", id: "tech", title: "Tech",
+        items: [
+          "Set up UCSC email/ResWiFi/portal login before arrival",
+          "USB Wi-Fi adapter if bringing a desktop",
+          "Roku/Fire TV stick if bringing a TV (Chromecast unsupported)"
+        ]
+      },
+      {
+        type: "tasks", id: "roommate", title: "Roommate Coordination",
+        items: [
+          "Mini fridge / microwave combo unit (hot plates & toaster ovens are banned — most students share one unit; check UCSC's approved rental vendor or confirm wattage/size limits before buying)",
+          "TV and streaming stick (only one needed for the room)",
+          "Area rug (splitting cost 3 ways is easiest since floor space is shared)",
+          "Shared trash/recycling bin liners and cleaning supplies",
+          "Command hooks / removable hanging strips (only tape/removable adhesives allowed on walls)",
+          "Whiteboard or shared calendar for the room",
+          "Agree on quiet hours, guests, and cleaning rotation before day one"
+        ]
+      },
+      { type: "divider", id: "div-pack", label: "🎒 What to Pack" },
+      {
+        type: "tasks", id: "pack-bedding", title: "Bedding & Bath",
+        items: [
+          '2 sets XL-twin sheets (39"×80" — not regular twin)',
+          "Comforter or blanket, pillow(s) + pillowcases",
+          "Mattress topper/pad (dorm mattresses are thin)",
+          "Shower caddy with drainage holes (2 bathrooms per floor — get one with a handle)",
+          "Shower shoes / flip-flops — non-negotiable for shared showers",
+          "Quick-dry microfiber towel + a couple of bath towels, washcloth",
+          "Bathrobe (for the walk down the hall)",
+          "Toiletry bag to keep everything together for bathroom trips"
+        ]
+      },
+      {
+        type: "tasks", id: "pack-room", title: "Room Setup & Storage",
+        items: [
+          "LED or CFL desk lamp (halogen lamps are prohibited)",
+          "Surge-protector power strip (regular extension cords aren't allowed)",
+          "Under-bed storage bins (biggest space-saver in a triple)",
+          "Slim hangers (matching, to maximize closet space)",
+          "Over-the-door or wall organizer, removable/painter's tape only",
+          "Small fan for air circulation (no A/C in most halls)",
+          "Command strips / poster putty (no nails or screws)",
+          "Full-length mirror",
+          "Trash can + recycling bin liners"
+        ]
+      },
+      {
+        type: "tasks", id: "pack-laundry", title: "Laundry",
+        items: [
+          "Collapsible laundry basket or mesh bag",
+          "Liquid or powder detergent (pods are not allowed)",
+          "Stain stick, drying rack (optional) — check if laundry is card/app-based"
+        ]
+      },
+      {
+        type: "tasks", id: "pack-electronics", title: "Electronics & Tech",
+        items: [
+          "Laptop + charger, USB Wi-Fi adapter if using a desktop",
+          "Headphones/earbuds and earplugs (three people, one room)",
+          "Phone charger / portable power bank",
+          "Extra-long charging cables",
+          "Backup external hard drive or cloud backup set up"
+        ]
+      },
+      {
+        type: "tasks", id: "pack-school", title: "School Supplies",
+        items: ["Backpack", "Notebooks, pens, sticky notes, planner", "Stapler, scissors, small desk organizer"]
+      },
+      {
+        type: "tasks", id: "pack-food", title: "Food & Snacks",
+        items: [
+          "Reusable water bottle (disposable bottles are discouraged/banned in some halls)",
+          "Reusable utensils, a bowl/mug, dish soap",
+          "Non-perishable snacks, instant oatmeal/ramen, electric kettle (kettle/coffee maker only — no hot plates)",
+          "Refillable water filter pitcher if sharing a fridge"
+        ]
+      },
+      {
+        type: "tasks", id: "pack-clothing", title: "Clothing & Weather",
+        items: [
+          "Layers — Santa Cruz is foggy/cool mornings, mild days, chilly nights year-round",
+          "Rain jacket and umbrella",
+          "Sturdy walking shoes (campus is hilly, spread out, lots of walking)",
+          "Swimsuit, workout gear",
+          "One or two “nicer” outfits for events/interviews"
+        ]
+      },
+      {
+        type: "tasks", id: "pack-personal", title: "Personal Care & Health",
+        items: [
+          "Toiletries, hygiene products, skincare",
+          "Basic first aid kit, pain reliever, thermometer",
+          "Prescriptions + copies of prescriptions",
+          "Sunscreen (California sun) and a light jacket for fog",
+          "Face masks, hand sanitizer"
+        ]
+      },
+      {
+        type: "tasks", id: "pack-emergency", title: "Emergency Kit",
+        items: [
+          "Flashlight + batteries, small battery radio",
+          "Whistle, basic tool kit (mini screwdriver set)",
+          "Extra phone battery pack",
+          "A few days of non-perishable food and a gallon of water"
+        ]
+      },
+      {
+        type: "tasks", id: "pack-optional", title: "Optional / Nice-to-Have",
+        items: [
+          "Bike + helmet, light, and U-lock (campus is big and hilly — very popular at UCSC)",
+          "Board games, deck of cards",
+          "String lights (LED only, no halogen), small plant",
+          "Photos or small decor from home"
+        ]
+      },
+      {
+        type: "danger",
+        id: "donotpack",
+        title: "🚫 Do Not Pack (UCSC Housing prohibited items)",
+        items: [
+          "Hot plates, toaster ovens, exposed-coil appliances",
+          "Halogen lamps or lava lamps",
+          "Space heaters or air conditioners",
+          "Candles, incense, anything with an open flame",
+          "Extension cords (non-surge-protected)",
+          "Wireless routers (in upgraded ResWiFi buildings)",
+          "BBQ grills, propane, charcoal",
+          "Fireworks, firearms, weapons, ammunition",
+          "Alcohol, drugs, vape/smoking devices",
+          "Amplified instruments, drum sets",
+          "Skateboards, roller skates, hoverboards indoors",
+          "Pets (fish in a tank up to 10 gallons only)",
+          "Second-hand/personal furniture",
+          "Disposable water bottles (discouraged campus-wide)"
+        ]
+      }
+    ]
+  };
+
+  function buildInitialState() {
+    var s = {};
+    DOC.entries.forEach(function (entry) {
+      if (entry.type !== "tasks") return;
+      entry.items.forEach(function (text, ii) {
+        var id = entry.id + "-" + ii;
+        s[id] = { done: false, owner: null, note: "" };
+      });
+    });
+    return s;
+  }
+
+  // Merge saved per-item progress onto a fresh state built from the current
+  // DOC.entries (so edits to the item list never crash on missing/renamed
+  // ids — matching items keep their saved done/owner/note, new items start
+  // fresh, removed items are simply dropped).
+  function mergeState(saved) {
+    var fresh = buildInitialState();
+    if (saved && typeof saved === "object") {
+      Object.keys(fresh).forEach(function (id) {
+        var s = saved[id];
+        if (s) {
+          fresh[id] = {
+            done: !!s.done,
+            owner: s.owner || null,
+            note: typeof s.note === "string" ? s.note.slice(0, 280) : ""
+          };
+        }
+      });
+    }
+    return fresh;
+  }
+
+  // ---------------------------------------------------------------------
+  // Document assembly. The interactive item/section markup is NOT built
+  // here as HTML strings — it's built client-side by runtime.js from
+  // DOC.entries + state (DOM APIs, so per-item notes never need HTML
+  // escaping: they're assigned via the textarea's .value property, never
+  // concatenated into markup). What's built here is just the static shell
+  // (gate + header + empty containers + footer) plus the current state
+  // baked in as JSON, so a fresh load renders the right content without
+  // waiting on a capability round-trip.
+  // ---------------------------------------------------------------------
+  // This build (v3) is a plain static page hosted on GitHub Pages, backed
+  // by Firestore for the actual shared state — there's no self-publishing
+  // capability to feed, so unlike the claude.ai Artifact build there's only
+  // one output shape: a normal complete HTML document. No state gets baked
+  // in either; the page fetches it live from Firestore on load.
+  function buildAppShellHtml(coreSrc, appScriptSrc) {
+    return [
+      "<!doctype html>",
+      '<html lang="en">',
+      "<head>",
+      '<meta charset="UTF-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+      "<title>" + DOC.title + "</title>",
+      '<link rel="stylesheet" href="' + GOOGLE_FONTS_HREF + '">',
+      "<style>", STYLE_CSS, "</style>",
+      "</head>",
+      "<body>",
+      '<div id="gate">',
+      '<div class="gate-card">',
+      '<div class="gate-eyebrow">' + DOC.gate.eyebrow + "</div>",
+      "<h2>" + DOC.gate.heading + "</h2>",
+      "<p>" + DOC.gate.note + "</p>",
+      '<input type="password" id="gateInput" class="gate-input" placeholder="Passcode" autocomplete="off">',
+      '<button class="gate-btn" id="gateBtn">Unlock</button>',
+      '<div class="gate-error" id="gateError"></div>',
+      "</div>",
+      "</div>",
+      '<div id="appRoot" class="hidden">',
+      "<header>",
+      '<div class="eyebrow">' + DOC.eyebrow + "</div>",
+      "<h1>" + DOC.h1 + "</h1>",
+      '<p class="sub">' + DOC.sub + "</p>",
+      '<div class="trail-wrap">',
+      '<div class="trail-track"><div class="trail-fill" id="trailFill" style="width:0%"></div></div>',
+      '<div class="trail-label">',
+      '<span id="progressText">0 of 0 done</span>',
+      '<span class="sync-status" id="syncStatus">Connecting…</span>',
+      '<span id="progressPct">0%</span>',
+      "</div>",
+      '<div id="syncBannerHost"></div>',
+      "</div>",
+      "</header>",
+      "<main>",
+      '<div class="filter-row" id="filterRow"></div>',
+      '<div id="sections"></div>',
+      "</main>",
+      "<footer>" + DOC.footer + "</footer>",
+      "</div>",
+      "<script>",
+      coreSrc,
+      "</" + "script>",
+      '<script type="module">',
+      appScriptSrc,
+      "</" + "script>",
+      "</body>",
+      "</html>",
+      ""
+    ].join("\n");
+  }
+
+  var ChecklistCore = {
+    OWNERS: OWNERS,
+    DOC: DOC,
+    GOOGLE_FONTS_HREF: GOOGLE_FONTS_HREF,
+    STYLE_CSS: STYLE_CSS,
+    buildInitialState: buildInitialState,
+    mergeState: mergeState,
+    buildAppShellHtml: buildAppShellHtml
+  };
+
+  root.ChecklistCore = ChecklistCore;
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = ChecklistCore;
+  }
+})(typeof window !== "undefined" ? window : (typeof global !== "undefined" ? global : this));
+
+</script>
+<script type="module">
+// Firebase config — paste the config object from your Firebase console
+// (Project settings → General → "Your apps" → the web app → SDK setup and
+// configuration). This is a public client identifier, not a secret; access
+// control is enforced by the Firestore security rules, not by keeping this
+// hidden.
+const firebaseConfig = {
+  apiKey: "AIzaSyBp0p7EF0jjAWvi6wZ-lUnZZN-_z_0NijI",
+  authDomain: "taylor-slug2026.firebaseapp.com",
+  projectId: "taylor-slug2026",
+  storageBucket: "taylor-slug2026.firebasestorage.app",
+  messagingSenderId: "1004269620110",
+  appId: "1:1004269620110:web:c9072586fd4c20df92f2df"
+};
+
+// Every item lives at trackers/taylor-move-in/items/{itemId} — one small
+// document per item, so two people editing different items at the same
+// moment never step on each other (each write only ever touches its own
+// document). The passcode gate never touches Firestore at all: it's a
+// per-device localStorage flag, same as before.
+const TRACKER_PATH = ["trackers", "taylor-move-in", "items"];
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  onSnapshot,
+  enableIndexedDbPersistence
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const C = window.ChecklistCore;
+const OWNERS = C.OWNERS;
+const DOC = C.DOC;
+
+const LS_AUTH_KEY = "taylor-move-in-authed-v3"; // local only — never synced
+
+let state = C.buildInitialState();
+let activeFilter = "all";
+let db = null;
+let firestoreReady = false;
+
+function setSyncStatus(text) {
+  const el = document.getElementById("syncStatus");
+  if (el) el.textContent = text;
+}
+
+function showBanner(msg) {
+  const host = document.getElementById("syncBannerHost");
+  if (!host || document.getElementById("syncBanner")) return;
+  const div = document.createElement("div");
+  div.id = "syncBanner";
+  div.className = "sync-banner";
+  div.textContent = msg;
+  host.appendChild(div);
+}
+
+// ---- Firebase / Firestore -------------------------------------------------
+async function initFirebase() {
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    try {
+      await enableIndexedDbPersistence(db);
+    } catch (e) {
+      // Multiple tabs open, or the browser doesn't support it — the app
+      // still works online, it just won't cache for true offline use.
+    }
+    const itemsCol = collection(db, ...TRACKER_PATH);
+    onSnapshot(
+      itemsCol,
+      { includeMetadataChanges: true },
+      (snapshot) => {
+        firestoreReady = true;
+        const remote = {};
+        snapshot.forEach((d) => { remote[d.id] = d.data(); });
+        state = C.mergeState(remote);
+        render();
+        setSyncStatus(snapshot.metadata.fromCache ? "Offline — will sync" : "Synced ✓");
+      },
+      (err) => {
+        console.error("Firestore listen failed:", err);
+        setSyncStatus("Can't connect");
+        showBanner("Couldn't connect to the shared tracker (" + (err && err.code || "unknown error") + "). Changes here won't be seen by others until this reloads successfully.");
+      }
+    );
+  } catch (e) {
+    console.error("Firebase init failed:", e);
+    setSyncStatus("Setup needed");
+    showBanner("This tracker isn't connected to a database yet — ask whoever set this up to finish the Firebase configuration.");
+  }
+}
+
+function writeItem(itemId, patch) {
+  if (!db) return;
+  setSyncStatus("Saving…");
+  setDoc(doc(db, ...TRACKER_PATH, itemId), patch, { merge: true }).catch((err) => {
+    console.error("Write failed:", err);
+    setSyncStatus("Save failed");
+    showBanner("A change didn't save (" + (err && err.code || "unknown error") + "). Check your connection and try again.");
+  });
+}
+
+// ---- rendering (identical shape to the previous claude.ai version) --------
+function ownerMatches(item) {
+  if (activeFilter === "all") return true;
+  if (activeFilter === "unassigned") return !item.owner;
+  return item.owner === activeFilter;
+}
+
+function renderFilters() {
+  const row = document.getElementById("filterRow");
+  if (!row) return;
+  const chips = [{ id: "all", label: "All" }].concat(OWNERS).concat([{ id: "unassigned", label: "Unassigned" }]);
+  row.innerHTML = "";
+  chips.forEach((c) => {
+    const btn = document.createElement("button");
+    btn.className = "filter-chip" + (activeFilter === c.id ? " active" : "");
+    btn.textContent = c.label;
+    btn.onclick = () => { activeFilter = c.id; render(); };
+    row.appendChild(btn);
+  });
+}
+
+function renderInfoEntry(entry) {
+  const el = document.createElement("div");
+  el.className = "info-card";
+  const head = document.createElement("div");
+  head.className = "section-head";
+  head.innerHTML = "<h2>" + entry.title + "</h2>";
+  el.appendChild(head);
+  const sub = document.createElement("div");
+  sub.className = "section-count";
+  sub.style.margin = "-6px 0 10px";
+  sub.textContent = entry.subtitle || "";
+  el.appendChild(sub);
+  const cols = document.createElement("div");
+  cols.className = "info-cols";
+  entry.columns.forEach((col) => {
+    const colEl = document.createElement("div");
+    col.forEach((row) => {
+      const rowEl = document.createElement("div");
+      rowEl.className = "info-row";
+      const strong = document.createElement("strong");
+      strong.textContent = row.strong;
+      rowEl.appendChild(strong);
+      rowEl.appendChild(document.createTextNode(row.text));
+      colEl.appendChild(rowEl);
+    });
+    cols.appendChild(colEl);
+  });
+  el.appendChild(cols);
+  return el;
+}
+
+function renderDangerEntry(entry) {
+  const el = document.createElement("div");
+  el.className = "danger-card";
+  const h2 = document.createElement("h2");
+  h2.textContent = entry.title;
+  el.appendChild(h2);
+  const grid = document.createElement("div");
+  grid.className = "danger-grid";
+  entry.items.forEach((text) => {
+    const d = document.createElement("div");
+    d.textContent = text;
+    grid.appendChild(d);
+  });
+  el.appendChild(grid);
+  return el;
+}
+
+function renderDividerEntry(entry) {
+  const el = document.createElement("div");
+  el.className = "divider";
+  el.textContent = entry.label;
+  return el;
+}
+
+function renderTasksEntry(entry) {
+  const ids = entry.items.map((_text, ii) => entry.id + "-" + ii);
+  const visibleIds = ids.filter((id) => ownerMatches(state[id]));
+  if (visibleIds.length === 0) return null;
+
+  const secEl = document.createElement("div");
+  secEl.className = "section";
+
+  const doneCount = ids.filter((id) => state[id].done).length;
+  const head = document.createElement("div");
+  head.className = "section-head";
+  head.innerHTML = "<h2>" + entry.title + "</h2><span class=\"section-count\">" + doneCount + "/" + ids.length + "</span>";
+  secEl.appendChild(head);
+
+  visibleIds.forEach((id) => {
+    const itemIndex = ids.indexOf(id);
+    const text = entry.items[itemIndex];
+    const item = state[id];
+
+    const row = document.createElement("div");
+    row.className = "item" + (item.done ? " done" : "");
+
+    const check = document.createElement("div");
+    check.className = "checkbox" + (item.done ? " checked" : "");
+    check.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="4,13 9,18 20,6"/></svg>';
+    check.onclick = () => {
+      item.done = !item.done;
+      writeItem(id, { done: item.done });
+      render();
+    };
+
+    const body = document.createElement("div");
+    body.className = "item-body";
+
+    const textEl = document.createElement("div");
+    textEl.className = "item-text";
+    textEl.textContent = text;
+
+    const ownerRow = document.createElement("div");
+    ownerRow.className = "owner-row";
+    OWNERS.forEach((o) => {
+      const ob = document.createElement("button");
+      const isSel = item.owner === o.id;
+      ob.className = "owner-btn" + (isSel ? " " + o.cls : "");
+      ob.innerHTML = '<span class="owner-dot"></span>';
+      ob.appendChild(document.createTextNode(o.label));
+      ob.onclick = () => {
+        item.owner = isSel ? null : o.id;
+        writeItem(id, { owner: item.owner });
+        render();
+      };
+      ownerRow.appendChild(ob);
+    });
+
+    const noteBox = document.createElement("textarea");
+    noteBox.className = "note-box";
+    noteBox.rows = 2;
+    noteBox.maxLength = 140;
+    noteBox.placeholder = "Add a note (e.g. actual move-in time)…";
+    noteBox.value = item.note || "";
+    noteBox.disabled = item.done;
+    noteBox.oninput = (e) => {
+      const lines = e.target.value.split("\n");
+      if (lines.length > 2) e.target.value = lines.slice(0, 2).join("\n");
+      item.note = e.target.value;
+    };
+    noteBox.onblur = () => { writeItem(id, { note: item.note }); };
+    noteBox.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        const currentLines = e.target.value.split("\n").length;
+        if (currentLines >= 2) e.preventDefault();
+      }
+    };
+
+    body.appendChild(textEl);
+    body.appendChild(ownerRow);
+    body.appendChild(noteBox);
+    row.appendChild(check);
+    row.appendChild(body);
+    secEl.appendChild(row);
+  });
+
+  return secEl;
+}
+
+function render() {
+  renderFilters();
+  const container = document.getElementById("sections");
+  if (!container) return;
+  container.innerHTML = "";
+
+  let totalDone = 0, totalCount = 0;
+  let renderedAny = false;
+
+  DOC.entries.forEach((entry) => {
+    if (entry.type === "tasks") {
+      entry.items.forEach((_text, ii) => {
+        totalCount++;
+        if (state[entry.id + "-" + ii].done) totalDone++;
+      });
+      const secEl = renderTasksEntry(entry);
+      if (secEl) { container.appendChild(secEl); renderedAny = true; }
+    } else if (entry.type === "info") {
+      container.appendChild(renderInfoEntry(entry));
+      renderedAny = true;
+    } else if (entry.type === "danger") {
+      container.appendChild(renderDangerEntry(entry));
+      renderedAny = true;
+    } else if (entry.type === "divider") {
+      container.appendChild(renderDividerEntry(entry));
+    }
+  });
+
+  if (!renderedAny) {
+    container.innerHTML = '<div class="empty">No tasks match this filter yet.</div>';
+  }
+
+  const pct = totalCount ? Math.round((totalDone / totalCount) * 100) : 0;
+  const fill = document.getElementById("trailFill");
+  const progressText = document.getElementById("progressText");
+  const progressPct = document.getElementById("progressPct");
+  if (fill) fill.style.width = pct + "%";
+  if (progressText) progressText.textContent = totalDone + " of " + totalCount + " done";
+  if (progressPct) progressPct.textContent = pct + "%";
+}
+
+// ---- passcode gate (local-only; never touches Firestore) ------------------
+function checkAuthed() {
+  try { return localStorage.getItem(LS_AUTH_KEY) === "yes"; } catch (e) { return false; }
+}
+function setAuthed() {
+  try { localStorage.setItem(LS_AUTH_KEY, "yes"); } catch (e) {}
+}
+function showApp() {
+  const gate = document.getElementById("gate");
+  const app = document.getElementById("appRoot");
+  if (gate) gate.classList.add("hidden");
+  if (app) app.classList.remove("hidden");
+}
+function setupGate() {
+  const input = document.getElementById("gateInput");
+  const btn = document.getElementById("gateBtn");
+  const err = document.getElementById("gateError");
+  if (!input || !btn) return;
+
+  function tryUnlock() {
+    if (input.value.trim().toUpperCase() === DOC.gate.passcode) {
+      setAuthed();
+      showApp();
+    } else {
+      if (err) err.textContent = "Incorrect passcode — try again.";
+      input.value = "";
+      input.focus();
+    }
+  }
+  btn.onclick = tryUnlock;
+  input.onkeydown = (e) => { if (e.key === "Enter") tryUnlock(); };
+}
+
+function init() {
+  setupGate();
+  render(); // paint the default (all-unchecked) state immediately
+  if (checkAuthed()) showApp();
+  initFirebase(); // then connect and replace with live shared state
+}
+
+init();
+
+</script>
+</body>
+</html>
